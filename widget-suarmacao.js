@@ -4880,3 +4880,23 @@ const fd = new FormData();
             .catch(function () {});
     } catch (e) {}
 })();
+
+// 03/11/2026 (Lucas): na página de produto o Comprar principal vira "COMPRAR SOMENTE ARMAÇÃO".
+// O tema reescreve o value na troca de variante (Comprar/Sem estoque); o observer reaplica só quando volta a "Comprar".
+(function () {
+    if (window.__plSuaComprar || !/\/produtos?\//.test(location.pathname)) return;
+    window.__plSuaComprar = true;
+    var TXT = 'COMPRAR SOMENTE ARMAÇÃO';
+    function rotula(btn) {
+        var ap = function () { if (/^\s*comprar\s*$/i.test(btn.value || '')) btn.value = TXT; };
+        ap();
+        if (!btn.__plObs && window.MutationObserver) { btn.__plObs = new MutationObserver(ap); btn.__plObs.observe(btn, { attributes: true, attributeFilter: ['value'] }); }
+    }
+    function aplica() {
+        var form = document.querySelector('form.js-product-form');
+        var btn = form && form.querySelector('input.js-addtocart');
+        if (btn) { rotula(btn); return true; }
+        return false;
+    }
+    var n = 0, t = setInterval(function () { if (aplica() || ++n > 40) clearInterval(t); }, 250);
+})();
