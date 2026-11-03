@@ -4833,3 +4833,42 @@ const fd = new FormData();
 })();
 
 ;(function(){try{if(window.__plAdLoader)return;window.__plAdLoader=1;var s=document.createElement('script');s.src='https://lucasdecamargosilva.github.io/pl-loja-scripts/pl-antes-depois.js?v=1';s.async=true;(document.head||document.documentElement).appendChild(s);}catch(e){}})(); // PL: slider antes/depois
+
+/* ===== Fluxo de lentes (03/11/2026) =====
+   Busca a config em lentes_fluxo_config (dominio suarmacao.com.br, editável na dash → Central de lentes).
+   Liga só na página de ARMAÇÃO (/produtos/...; página de lente fica de fora) e só se config.geral.ativo === true
+   ou se o produto estiver em config.geral.teste_produtos. O motor é o mesmo da Barch (lentes-lista.js). */
+;(function () {
+    try {
+        if (window.__plLentesLoader) return; window.__plLentesLoader = 1;
+        var path = String(location.pathname || '').replace(/\/+$/, '').toLowerCase();
+        if (!/^\/produtos\/[^/]+$/.test(path)) return;
+        var slug = path.split('/').pop();
+        var titulo = String((document.querySelector('h1') || {}).textContent || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').trim();
+        if (/^(par-de-)?lentes?-|^multifoca/.test(slug) || (/^(lentes?|par de lentes?|multifoca(l|is)|visao simples)\b/.test(titulo) && !/\boculos\b|\barmacao\b/.test(titulo))) return;
+        var SUPA = 'https://quantic-supabase.k5jwra.easypanel.host';
+        var ANON = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyAgCiAgICAicm9sZSI6ICJhbm9uIiwKICAgICJpc3MiOiAic3VwYWJhc2UtZGVtbyIsCiAgICAiaWF0IjogMTY0MTc2OTIwMCwKICAgICJleHAiOiAxNzk5NTM1NjAwCn0.pCFnSnrlSUM2EwXi9gxAegpoC-9U0Mjx3iAtROR-E20';
+        var CACHE = 'pl_lentes_cfg_suarmacao';
+        function liga(cfg) {
+            if (!cfg || cfg.modo !== 'lista') return;
+            var g = cfg.geral || {};
+            var teste = (g.teste_produtos || []).some(function (p) { return path === String(p || '').replace(/\/+$/, '').toLowerCase(); });
+            if (g.ativo !== true && !teste) return;
+            window.__PLL_CFG = cfg; window.__PLL_LOJA = 'suarmacao';
+            var s = document.createElement('script');
+            s.src = 'https://lucasdecamargosilva.github.io/nuvemshopbarch/lentes-lista.js?v=' + Math.floor(Date.now() / 300000);
+            document.body.appendChild(s);
+            // no tema da loja o botão cairia na coluna estreita ao lado da quantidade: sobe pra linha toda, acima
+            var n = 0, iv = setInterval(function () {
+                var w = document.querySelector('.pll-wrap'), row = w && w.closest('.row');
+                if (w && row && w.parentNode !== row) { w.style.cssText = 'flex:0 0 100%;max-width:100%;margin-bottom:12px'; row.insertBefore(w, row.firstChild); clearInterval(iv); }
+                else if (++n > 60) clearInterval(iv);
+            }, 250);
+        }
+        try { var c = JSON.parse(sessionStorage.getItem(CACHE) || 'null'); if (c && Date.now() - c.t < 300000) return liga(c.cfg); } catch (e) {}
+        fetch(SUPA + '/rest/v1/lentes_fluxo_config?select=config&dominio=eq.suarmacao.com.br', { headers: { apikey: ANON, Authorization: 'Bearer ' + ANON }, cache: 'no-store' })
+            .then(function (r) { return r.ok ? r.json() : null; })
+            .then(function (rows) { var cfg = rows && rows[0] && rows[0].config || null; try { sessionStorage.setItem(CACHE, JSON.stringify({ t: Date.now(), cfg: cfg })); } catch (e) {} liga(cfg); })
+            .catch(function () {});
+    } catch (e) {}
+})();
