@@ -4855,21 +4855,23 @@ const fd = new FormData();
             var teste = (g.teste_produtos || []).some(function (p) { return path === String(p || '').replace(/\/+$/, '').toLowerCase(); });
             if (g.ativo !== true && !teste) return;
             window.__PLL_CFG = cfg; window.__PLL_LOJA = 'suarmacao';
-            // botão no mesmo formato do "Comprar" da loja (49px, canto reto, Montserrat 15px negrito, sem caixa alta)
+            // botão no mesmo formato e na mesma coluna do "Comprar" da loja (49px, canto reto, Montserrat 15px negrito, sem caixa alta)
             var cs = document.createElement('style'); cs.id = 'pl-lentes-sa-css';
             cs.textContent = '.pll-wrap .pll-btn{height:49px!important;border-radius:0!important;box-shadow:none!important;font-family:Montserrat,sans-serif!important;' +
-                'font-size:15px!important;font-weight:700!important;letter-spacing:normal!important;text-transform:none!important;line-height:19px!important;padding:0 15px!important;gap:8px!important}' +
-                '.pll-wrap .pll-btn svg{width:19px;height:19px}';
+                'font-size:15px!important;font-weight:700!important;letter-spacing:normal!important;text-transform:none!important;line-height:19px!important;padding:0 10px!important;gap:6px!important;white-space:nowrap}' +
+                '.pll-wrap{margin-bottom:10px}.pll-wrap .pll-btn svg{width:18px;height:18px}';
             document.head.appendChild(cs);
+            // altura igual à do Comprar em qualquer largura (no computador o tema deixa ele mais baixo)
+            function igualaAltura() {
+                var bt = document.querySelector('.pll-wrap .pll-btn'), cp = document.querySelector('input.js-addtocart.js-prod-submit-form,.js-addtocart.js-prod-submit-form');
+                if (bt && cp && cp.offsetHeight) bt.style.setProperty('height', cp.offsetHeight + 'px', 'important');
+                return !!bt;
+            }
+            var na = 0, ia = setInterval(function () { if (igualaAltura() || ++na > 60) clearInterval(ia); }, 250);
+            window.addEventListener('resize', igualaAltura);
             var s = document.createElement('script');
             s.src = 'https://lucasdecamargosilva.github.io/nuvemshopbarch/lentes-lista.js?v=' + Math.floor(Date.now() / 300000);
             document.body.appendChild(s);
-            // no tema da loja o botão cairia na coluna estreita ao lado da quantidade: sobe pra linha toda, acima
-            var n = 0, iv = setInterval(function () {
-                var w = document.querySelector('.pll-wrap'), row = w && w.closest('.row');
-                if (w && row && w.parentNode !== row) { w.style.cssText = 'flex:0 0 100%;max-width:100%;margin-bottom:12px'; row.insertBefore(w, row.firstChild); clearInterval(iv); }
-                else if (++n > 60) clearInterval(iv);
-            }, 250);
         }
         try { var c = JSON.parse(sessionStorage.getItem(CACHE) || 'null'); if (c && Date.now() - c.t < 300000) return liga(c.cfg); } catch (e) {}
         fetch(SUPA + '/rest/v1/lentes_fluxo_config?select=config&dominio=eq.suarmacao.com.br', { headers: { apikey: ANON, Authorization: 'Bearer ' + ANON }, cache: 'no-store' })
