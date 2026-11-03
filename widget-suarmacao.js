@@ -4855,6 +4855,12 @@ const fd = new FormData();
             var teste = (g.teste_produtos || []).some(function (p) { return path === String(p || '').replace(/\/+$/, '').toLowerCase(); });
             if (g.ativo !== true && !teste) return;
             window.__PLL_CFG = cfg; window.__PLL_LOJA = 'suarmacao';
+            // botão no mesmo formato do "Comprar" da loja (49px, canto reto, Montserrat 15px negrito, sem caixa alta)
+            var cs = document.createElement('style'); cs.id = 'pl-lentes-sa-css';
+            cs.textContent = '.pll-wrap .pll-btn{height:49px!important;border-radius:0!important;box-shadow:none!important;font-family:Montserrat,sans-serif!important;' +
+                'font-size:15px!important;font-weight:700!important;letter-spacing:normal!important;text-transform:none!important;line-height:19px!important;padding:0 15px!important;gap:8px!important}' +
+                '.pll-wrap .pll-btn svg{width:19px;height:19px}';
+            document.head.appendChild(cs);
             var s = document.createElement('script');
             s.src = 'https://lucasdecamargosilva.github.io/nuvemshopbarch/lentes-lista.js?v=' + Math.floor(Date.now() / 300000);
             document.body.appendChild(s);
